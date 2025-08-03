@@ -15,8 +15,10 @@ subprojects {
     group = 'me.lucko.luckperms'
     version = '5.5-SNAPSHOT'
 
-    sourceCompatibility = 11
-    targetCompatibility = 11
+    java {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
 
     tasks.withType(JavaCompile).configureEach {
         options.encoding = 'UTF-8'
@@ -38,17 +40,20 @@ subprojects {
 
     def determinePatchVersion = {
         // get the name of the last tag
-        def tagInfo = new ByteArrayOutputStream()
-        exec {
-            commandLine 'git', 'describe', '--tags'
-            standardOutput = tagInfo
-        }
-        tagInfo = tagInfo.toString()
-
-        if (!tagInfo.contains('-')) {
+        try {
+            def tagProvider = project.providers.exec {
+                commandLine('git', 'describe', '--tags')
+            }
+            def tagInfo = tagProvider.get().standardOutput.asText.get().trim()
+            
+            if (tagInfo.isEmpty() || !tagInfo.contains('-')) {
+                return 0
+            }
+            return tagInfo.split("-")[1]
+        } catch (Exception e) {
+            // If git command fails (e.g., no tags exist), return 0
             return 0
         }
-        return tagInfo.split("-")[1]
     }
 
     project.ext.majorVersion = '5'
@@ -69,13 +74,13 @@ subprojects {
         // Could not resolve all files for configuration ':_compileJava_1'.
         // Could not find lwjgl-freetype-3.3.3-natives-macos-patch.jar (org.lwjgl:lwjgl-freetype:3.3.3).
         maven {
-            url "https://libraries.minecraft.net"
+            url = "https://libraries.minecraft.net"
             content {
                 includeModule("org.lwjgl", "lwjgl-freetype")
             }
         }
         mavenCentral()
-        maven { url 'https://repo.lucko.me/' }
-        maven { url 'https://libraries.minecraft.net/' }
+        maven { url = 'https://repo.lucko.me/' }
+        maven { url = 'https://libraries.minecraft.net/' }
     }
 }
