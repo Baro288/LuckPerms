@@ -19,7 +19,7 @@ jobs:
     - name: Set up JDK
       uses: actions/setup-java@v3
       with:
-        java-version: '17'  # Update this to the version of Java your project uses
+        java-version: '21'  # Update this to the version of Java your project uses
 
     - name: Build with Gradle
       run: ./gradlew build
